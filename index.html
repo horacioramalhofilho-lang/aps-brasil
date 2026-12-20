@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APS Brasil • Encaminhamentos</title>
+<style>
+body{margin:6vh auto;padding:0 5%;max-width:760px;background:#f1f6f5;color:#143747;font:17px/1.5 system-ui}strong{color:#087765}h1{font-size:clamp(24px,5vw,38px);letter-spacing:-1px}form,article{background:white;border-radius:18px;padding:5%;margin:20px 0}label{display:block;margin-bottom:16px}input,button{font:inherit;padding:12px;border:1px solid #adc2c5;border-radius:9px;background:white;color:inherit}input{display:block;box-sizing:border-box;width:100%;margin-top:5px}button{cursor:pointer;margin:4px}button:first-of-type{background:#076b60;color:white}output{display:block;font-size:32px;font-weight:bold}progress{accent-color:#078778;width:100%}small{display:block} @media print{button{display:none}}
+</style>
+<strong>APS Brasil</strong><h1>Encaminhamentos na atenção primária</h1>
+<p>Escolha um período e conte cada consulta uma única vez, mesmo que tenha gerado vários encaminhamentos.</p>
+<form id="painel">
+<label>Mês de referência<input type="month"></label>
+<label>Consultas realizadas<input type="number" min="1" max="99999999" required></label>
+<label>Consultas com encaminhamento<input type="number" min="0" max="99999999" required></label>
+<button>Calcular</button><button type="button" id="demo">Usar exemplo</button><button type="reset">Limpar</button>
+</form>
+<div aria-live="polite"><article hidden><strong>Consultas com encaminhamento</strong>
+<output></output><progress max="1"></progress><p id="resumo"></p><button onclick="window.print()">Imprimir ou salvar PDF</button></article></div>
+<small>Indicador descritivo local. A proporção isolada não determina a adequação dos encaminhamentos. Use apenas totais agregados. Os dados ficam na página e não são enviados a um servidor.</small>
+<script>
+const form=document.querySelector('form'), card=document.querySelector('article');
+const [mes,total,com]=form.querySelectorAll('input');
+form.oninput=form.onreset=()=>{card.hidden=true;com.setCustomValidity('')};
+document.querySelector('#demo').onclick=()=>{
+ form.reset(); total.value=200; com.value=24; form.requestSubmit();
+};
+form.onsubmit=event=>{
+ event.preventDefault();
+ const n=total.valueAsNumber, k=com.valueAsNumber;
+ if(k>n){com.setCustomValidity('O número de consultas com encaminhamento excede o total.');com.reportValidity();return}
+ document.querySelector('output').textContent=(k/n).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:2});
+ document.querySelector('progress').value=k/n;
+ document.querySelector('#resumo').textContent=k+' de '+n+' consultas com encaminhamento. Sem encaminhamento: '+(n-k)+'.';
+ card.hidden=false;
+};
+</script></html>
