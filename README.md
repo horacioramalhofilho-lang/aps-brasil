@@ -18,3 +18,11 @@ Implementação original em JavaScript da [equação NKF](https://www.kidney.org
 Em ambiente com Python, Playwright e Chromium, execute python teste.py. Os testes de interface usam dados sintéticos. Para contribuir, descreva o problema, apresente fontes e inclua um caso de teste sem dados de pacientes.
 
 Licença MIT. Consulte LICENSE.
+
+## Evolução SOAP
+
+Na aba SOAP, escolha o atendimento para ver lembretes de registro. Preencha história, exame ou resultados, avaliação e plano. A ferramenta organiza os dados digitados, sem inferir diagnósticos, códigos ou condutas. Os títulos podem ficar em caixa alta, preservando a caixa das unidades no corpo. Alterações no formulário invalidam a prévia. Revise novamente antes de copiar ou imprimir.
+
+O encaminhamento usa história, exame, avaliação, resultados e CID originais após confirmação. Especialidade, tratamentos e justificativa ficam para revisão manual. Novo atendimento limpa ambos os formulários, sem apagar cópias externas ou a área de transferência. Não há integração com o PEC nem armazenamento longitudinal. Confira separadamente os campos estruturados exigidos no sistema local.
+
+Referência de organização [Ministério da Saúde, Manual do PEC, Atendimentos](https://sisaps.saude.gov.br/sistemas/esusaps/docs/manual/PEC/PEC_05_atendimentos/).

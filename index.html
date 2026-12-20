@@ -3,9 +3,40 @@
 <title>APS Brasil • Consultório e gestão</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:4vh 5%;max-width:1050px;background:#eff5f5;color:#18374a;font:16px/1.55 system-ui}header{display:flex;justify-content:space-between;align-items:center}strong,a{color:#06695e}nav{display:flex;gap:5px;flex-wrap:wrap;margin:22px 0}button,input,select,textarea{font:inherit;padding:10px;border:1px solid #abc4c6;border-radius:9px;color:inherit;background:white}button{cursor:pointer;padding:10px 15px}button:hover{border-color:#087269}button[type=submit],button[aria-pressed=true]{background:#08675e;color:white}input,select,textarea{display:block;width:100%;margin:5px 0 15px}textarea{min-height:80px}article{padding:clamp(16px,4vw,34px);background:white;border-radius:18px;margin:14px 0;border:1px solid #dae7e6}h1,h2{line-height:1.2;margin-top:0}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-1px}h2{font-size:21px}output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:#e1f5ef;border-radius:10px;padding:16px;margin-top:20px;font-weight:600}output:empty{display:none}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 20px}small,footer{color:#496271;font-size:14px}footer{margin-top:23px}button{margin-bottom:5px}@media print{nav,button,footer,form:has(output:not(:empty))> :not(output){display:none}article{border:none;padding:0}body{background:white}}
+#guide:not(:empty){display:block;margin-bottom:20px}#soap h2{margin:20px 0 10px;color:#076b60}@media print{#soapPanel>p,#soap,#review small,#feedback{display:none}#note{display:none}#review label{display:none}#review:after{content:attr(data-print);white-space:pre-wrap;overflow-wrap:anywhere}}
 </style>
 <header><strong>APS Brasil</strong><button onclick="print()">Imprimir / PDF</button></header>
 <nav></nav>
+<section hidden data-name="SOAP" id="soapPanel">
+<h1>Evolução SOAP</h1>
+<p>Use dados sem identificação. Registre apenas o que foi relatado, observado ou decidido. Revise o texto antes de copiá-lo para o prontuário.</p>
+<form id="soap" autocomplete="off">
+<article>
+<div class="pair">
+<label>Atendimento<select name="tipo"><option value="">Sem cabeçalho</option><option>Consulta na APS</option><option>Retorno de HAS e diabetes</option><option>Revisão de exames</option><option>Visita domiciliar</option><option>Queixa musculoesquelética</option><option>Queixa urinária</option></select></label>
+<label>Formato<select name="estilo"><option>Normal</option><option>Títulos em MAIÚSCULAS</option><option>Títulos em caixa alta e texto SEM ACENTOS</option></select></label>
+</div><small id="guide"></small>
+<h2>S · Subjetivo</h2>
+<label>Queixa, duração e evolução<textarea name="historia" required></textarea></label>
+<label>Antecedentes, medicamentos em uso e alergias relatadas<textarea name="antecedentes"></textarea></label>
+<h2>O · Objetivo</h2>
+<label>Sinais vitais e exame físico, com unidades<textarea name="exame"></textarea></label>
+<label>Exames complementares, datas e resultados<textarea name="resultados"></textarea></label>
+<h2>A · Avaliação</h2>
+<label>Problemas ou hipóteses e grau de certeza<textarea name="avaliacao" required></textarea></label>
+<div class="pair"><label>CIAP-2<input name="ciap"></label><label>CID-10<input name="cid"></label></div>
+<h2>P · Plano</h2>
+<label>Conduta, solicitações e orientações<textarea name="conduta" required></textarea></label>
+<label>Retorno e sinais de alerta discutidos<textarea name="retorno"></textarea></label>
+<button type="submit">Gerar evolução</button> <button type="button" onclick="clearVisit()">Novo atendimento</button>
+</article></form>
+<article id="review" hidden><h2>Revisão da evolução</h2>
+<label>Texto editável<textarea id="note" rows="15" autocomplete="off"></textarea></label>
+<button id="copyNote">Copiar evolução</button> <button id="sendNote">Preparar encaminhamento</button>
+<p id="feedback" role="status"></p><small>O encaminhamento usa os campos originais, sem alterações feitas nesta prévia. Revise o conteúdo necessário para a especialidade.</small></article>
+<p id="soapHelp">Referência de estrutura · <a href="https://sisaps.saude.gov.br/sistemas/esusaps/docs/manual/PEC/PEC_05_atendimentos/">Manual do PEC e-SUS APS</a>. Sem conexão com o PEC. Não salva histórico.</p>
+</section>
+
 <section data-name="Indicadores"><h1>Qualidade na APS</h1>
 <p>Use totais do mesmo mês. São medidas locais de processo, sem metas oficiais. As taxas isoladas não avaliam a qualidade clínica.</p>
 <article><form id="rates"><label>Mês de referência<input type="month"></label>
@@ -96,4 +127,58 @@ bind('#letter',(s,h,e,t,j,c,m)=>{
  if(m!=='Normal')r=r.toUpperCase();
  return m.endsWith('SEM ACENTOS')?r.normalize('NFD').replace(/[\u0300-\u036f]/g,''):r;
 });
+const soap=$('#soap'),review=$('#review'),note=$('#note'),feedback=$('#feedback');
+const hints=['','Confira medidas domiciliares relatadas, adesão, medidas de hoje e metas pactuadas.','Diferencie o relato do paciente dos resultados documentados e registre as datas.','Identifique a fonte do relato, funcionalidade, apoio disponível e plano de seguimento.','Descreva lado, mecanismo, limitação funcional e achados do exame.','Detalhe duração, lateralidade, sintomas associados e achados dos exames.'];
+function invalidate(){
+ delete review.dataset.print;
+ review.hidden=true;
+ note.value=feedback.textContent='';
+}
+soap.oninput=invalidate;
+soap.elements.tipo.onchange=()=>$('#guide').textContent=hints[soap.elements.tipo.selectedIndex];
+function compose(v){
+ const join=(...parts)=>parts.filter(Boolean).join('\n');
+ const text=join(v.tipo,
+ 'S - Subjetivo\n'+join(v.historia,v.antecedentes),
+ 'O - Objetivo\n'+(join(v.exame,v.resultados)||'Sem dados registrados neste rascunho.'),
+ 'A - Avaliação\n'+join(v.avaliacao,v.ciap&&'CIAP-2: '+v.ciap,v.cid&&'CID-10: '+v.cid),
+ 'P - Plano\n'+join(v.conduta,v.retorno));
+ if(v.estilo==='Normal')return text;
+ // Preserve unidades, nomes e símbolos sensíveis à caixa nas informações clínicas.
+ const caps=text.replace(/^(S - Subjetivo|O - Objetivo|A - Avaliação|P - Plano)$/gm,x=>x.toUpperCase());
+ return v.estilo.endsWith('SEM ACENTOS')?caps.normalize('NFD').replace(/[\u0300-\u036f]/g,''):caps;
+}
+const values=()=>Object.fromEntries([...new FormData(soap)].map(([k,v])=>[k,v.trim()]));
+soap.onsubmit=e=>{
+ e.preventDefault();
+ const v=values();
+ if(!v.historia||!v.avaliacao||!v.conduta||!(v.exame||v.resultados)){
+  alert('Preencha a história, ao menos um campo objetivo, a avaliação e a conduta. Se um item não foi avaliado, registre isso explicitamente.');return;
+ }
+ note.value=compose(v);review.hidden=false;feedback.textContent='';note.focus();
+};
+$('#copyNote').onclick=async()=>{
+ note.select();
+ try{await navigator.clipboard.writeText(note.value);feedback.textContent='Texto copiado. Confira o paciente no PEC antes de colar.'}
+ catch{feedback.textContent='Texto selecionado. Use Copiar no menu do dispositivo.'}
+};
+const letter=$('#letter');
+$('#sendNote').onclick=()=>{
+ const v=values();
+ if(!confirm('Substituir o encaminhamento atual pelos campos SOAP originais? Confira o destinatário e preencha a justificativa.'))return;
+ letter.reset();
+ const fields=letter.querySelectorAll('input,textarea');
+ fields[1].value=[v.historia,v.exame,'Avaliação: '+v.avaliacao].filter(Boolean).join('\n');
+ fields[2].value=v.resultados;fields[5].value=v.cid;
+ $('nav').children[sections.indexOf(letter.closest('section'))].click();fields[0].focus();
+};
+soap.onreset=e=>{
+ invalidate();$('#guide').textContent='';
+};
+
+function clearVisit(){
+ if(!confirm('Apagar o SOAP e o encaminhamento desta página? A área de transferência não será apagada.'))return;
+ soap.reset();letter.reset();
+}
+window.addEventListener('beforeprint',()=>review.dataset.print=note.value);window.addEventListener('afterprint',()=>delete review.dataset.print);
 </script></html>
