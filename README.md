@@ -26,3 +26,9 @@ Na aba SOAP, escolha o atendimento para ver lembretes de registro. Preencha hist
 O encaminhamento usa história, exame, avaliação, resultados e CID originais após confirmação. Especialidade, tratamentos e justificativa ficam para revisão manual. Novo atendimento limpa ambos os formulários, sem apagar cópias externas ou a área de transferência. Não há integração com o PEC nem armazenamento longitudinal. Confira separadamente os campos estruturados exigidos no sistema local.
 
 Referência de organização [Ministério da Saúde, Manual do PEC, Atendimentos](https://sisaps.saude.gov.br/sistemas/esusaps/docs/manual/PEC/PEC_05_atendimentos/).
+
+## Ultrassom em adultos
+
+Selecione um padrão, informe a lateralidade renal e marque somente os sinais observados. O diâmetro opcional é em milímetros. Revise a impressão e acrescente ao campo de exames do SOAP. Para outro achado no mesmo atendimento, volte à aba e limpe o achado anterior. Para trocar de atendimento, use Novo atendimento no SOAP. Confira também o conteúdo da área de transferência.
+
+Os cinco padrões são exemplos didáticos de USG abdominal e urinária. Não constituem ranking de prevalência, protocolo oficial do SUS, interpretação automática de imagens ou laudo validado. Exigem todos os sinais listados para sugerir um padrão. A falta de um deles não exclui doença. Consulte os links em Fontes e limites. Execute node teste-us.cjs para testar a lógica.

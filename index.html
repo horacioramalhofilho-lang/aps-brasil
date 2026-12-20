@@ -4,9 +4,33 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:4vh 5%;max-width:1050px;background:#eff5f5;color:#18374a;font:16px/1.55 system-ui}header{display:flex;justify-content:space-between;align-items:center}strong,a{color:#06695e}nav{display:flex;gap:5px;flex-wrap:wrap;margin:22px 0}button,input,select,textarea{font:inherit;padding:10px;border:1px solid #abc4c6;border-radius:9px;color:inherit;background:white}button{cursor:pointer;padding:10px 15px}button:hover{border-color:#087269}button[type=submit],button[aria-pressed=true]{background:#08675e;color:white}input,select,textarea{display:block;width:100%;margin:5px 0 15px}textarea{min-height:80px}article{padding:clamp(16px,4vw,34px);background:white;border-radius:18px;margin:14px 0;border:1px solid #dae7e6}h1,h2{line-height:1.2;margin-top:0}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-1px}h2{font-size:21px}output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:#e1f5ef;border-radius:10px;padding:16px;margin-top:20px;font-weight:600}output:empty{display:none}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 20px}small,footer{color:#496271;font-size:14px}footer{margin-top:23px}button{margin-bottom:5px}@media print{nav,button,footer,form:has(output:not(:empty))> :not(output){display:none}article{border:none;padding:0}body{background:white}}
 #guide:not(:empty){display:block;margin-bottom:20px}#soap h2{margin:20px 0 10px;color:#076b60}@media print{#soapPanel>p,#soap,#review small,#feedback{display:none}#note{display:none}#review label{display:none}#review:after{content:attr(data-print);white-space:pre-wrap;overflow-wrap:anywhere}}
+#usSigns label{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #dae7e6;cursor:pointer}#usSigns input{width:20px;height:20px;margin:0;flex:none;accent-color:#087269}#usSigns label:last-child{color:#884715}#usTip{font-size:15px}#usPanel details{margin:15px 0}#usPanel summary{cursor:pointer}#usPanel [hidden]{display:none!important}@media print{#usForm,#usPanel>p,#usPanel small,#usPanel details,#usReview label{display:none}#usReview:after{content:attr(data-print);white-space:pre-wrap}}
 </style>
 <header><strong>APS Brasil</strong><button onclick="print()">Imprimir / PDF</button></header>
 <nav></nav>
+<section hidden data-name="Ultrassom" id="usPanel">
+<h1>Ultrassom · achados em adultos</h1>
+<p>Marque apenas sinais observados em exame tecnicamente adequado. O módulo organiza um achado por vez. Não interpreta imagens nem gera laudo completo.</p>
+<article><form id="usForm" autocomplete="off">
+<label>Região e padrão<select id="usType"><option value="">Escolha um padrão</option></select></label>
+<div id="usDetail" hidden>
+<div class="pair">
+<label id="usSideLabel">Rim<select id="usSide"><option value="">Selecione o lado</option><option>direito</option><option>esquerdo</option></select></label>
+<label id="usSizeLabel">Maior diâmetro em mm (opcional)<input type="number" id="usSize" min="0.01" step="any"></label>
+</div>
+<div id="usSigns"></div>
+<p id="usTip"></p>
+<button type="submit">Gerar impressão</button> <button type="reset">Limpar achado</button>
+</div></form>
+<div hidden id="usReview"><label>Rascunho para revisão<textarea rows="7" id="usText" autocomplete="off"></textarea></label>
+<button id="usSend">Acrescentar ao O do SOAP</button> <button id="usCopy">Copiar texto</button>
+<small role="status" id="usStatus"></small></div></article>
+<small>Confira o lado, as medidas e os diagnósticos diferenciais. O registro no SOAP exige revisão. Em suspeita de urgência, siga o fluxo assistencial local.</small>
+<details><summary>Fontes e limites</summary>
+<p>Seleção prática com base em <a href="https://www.pmsg.rj.gov.br/wp-content/uploads/2026/05/protocolo-de-regulacao-de-acesso.pdf#page=116">protocolo municipal de regulação do SUS</a>. Os critérios abaixo são sínteses didáticas conservadoras, sem validação como regra diagnóstica.</p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4808817/">Rins · Hansen et al.</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7002643/">Vesícula · Murphy et al.</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6223150/">Fígado · Revisão de imagem</a></details>
+</section>
+
 <section hidden data-name="SOAP" id="soapPanel">
 <h1>Evolução SOAP</h1>
 <p>Use dados sem identificação. Registre apenas o que foi relatado, observado ou decidido. Revise o texto antes de copiá-lo para o prontuário.</p>
@@ -177,8 +201,68 @@ soap.onreset=e=>{
 };
 
 function clearVisit(){
- if(!confirm('Apagar o SOAP e o encaminhamento desta página? A área de transferência não será apagada.'))return;
- soap.reset();letter.reset();
+ if(!confirm('Apagar o ultrassom, o SOAP e o encaminhamento desta página? A área de transferência não será apagada.'))return;
+ soap.reset();letter.reset();uf.reset();
 }
 window.addEventListener('beforeprint',()=>review.dataset.print=note.value);window.addEventListener('afterprint',()=>delete review.dataset.print);
+const patterns=[
+ ['Rim · foco ecogênico',['Foco hiperecogênico no sistema coletor','Sombra acústica posterior nítida'],'Achados sugestivos de litíase renal','A cintilação ao Doppler isolada não confirma cálculo.',true,true],
+ ['Rim · imagem cística',['Conteúdo anecoico','Contornos regulares e parede fina','Reforço acústico posterior','Ausência verificada de septos, calcificações e componentes sólidos','Sem fluxo interno ao Doppler'],'Aspecto compatível com cisto renal simples','Se houver sinal de complexidade, não classifique como simples.',true,true],
+ ['Rim · sistema coletor',['Dilatação da pelve renal','Dilatação comunicante dos cálices'],'Dilatação pielocalicial, sem definição de causa ou obstrução por estes sinais','Diferencie pelve extrarrenal e cistos parapélvicos. Considere reavaliar após micção.',true,false],
+ ['Vesícula · foco ecogênico',['Foco ecogênico intraluminal','Mobilidade à mudança de decúbito','Sombra acústica posterior'],'Achados sugestivos de colelitíase','Avalie separadamente sinais inflamatórios e vias biliares. Este padrão não exclui complicações.',false,true],
+ ['Fígado · ecogenicidade',['Aumento difuso da ecogenicidade em relação ao córtex renal direito adequado para comparação','Atenuação posterior do feixe','Menor definição dos vasos intra-hepáticos'],'Padrão sugestivo de esteatose hepática','Não estima grau de gordura ou fibrose. Sinais incompletos não excluem esteatose leve.',false,false]
+];
+function usReport(i,side,size,flags,doubt){
+ const [name,signs,impression,,renal,measure]=patterns[i];
+ const list=signs.filter((_,j)=>flags[j]);
+ if(!list.length||renal&&!['direito','esquerdo'].includes(side))return '';
+ const organ=renal?'Rim '+side:name.split(' · ')[0];
+ const dim=measure&&size?' Maior diâmetro: '+String(size).replace('.',',')+' mm.':'';
+ const conclusion=doubt||list.length!==signs.length?'Achados insuficientes ou discordantes para uma impressão padronizada.':impression+'.';
+ return 'USG — '+organ+'. '+list.join('. ')+'.'+dim+'\nImpressão para revisão: '+conclusion;
+}
+const uf=$('#usForm'),ut=$('#usType'),uside=$('#usSide'),usize=$('#usSize'),usigns=$('#usSigns'),urev=$('#usReview'),utext=$('#usText'),ustatus=$('#usStatus');
+patterns.forEach(([name],i)=>ut.add(new Option(name,i)));
+function hideUS(){urev.hidden=true;utext.value=ustatus.textContent='';delete urev.dataset.print}
+function setupUS(){
+ hideUS();usigns.replaceChildren();usize.value=uside.value='';
+ $('#usDetail').hidden=ut.value==='';
+ if(!ut.value)return;
+ const [,signs,,tip,renal,measure]=patterns[ut.value];
+ $('#usTip').textContent=tip;
+ $('#usSideLabel').hidden=uside.disabled=!renal;uside.required=renal;
+ $('#usSizeLabel').hidden=usize.disabled=!measure;
+ for(const sign of [...signs,'Há dúvida técnica ou achado discordante']){
+  const label=document.createElement('label'),check=document.createElement('input');
+  check.type='checkbox';label.append(check,sign);usigns.append(label);
+ }
+}
+ut.onchange=setupUS;
+uf.oninput=hideUS;
+uf.onreset=()=>{ut.value='';setupUS()};
+uf.onsubmit=e=>{
+ e.preventDefault();hideUS();if(!ut.value)return;
+ const flags=[...usigns.querySelectorAll('input')].map(x=>x.checked);
+ const doubt=flags.pop();
+ utext.value=usReport(+ut.value,uside.value,usize.value,flags,doubt);
+ if(!utext.value){alert('Marque ao menos um achado observado.');return}
+ urev.hidden=false;utext.focus();
+};
+$('#usCopy').onclick=async()=>{
+ if(!utext.value.trim())return;
+ utext.select();
+ try{await navigator.clipboard.writeText(utext.value);ustatus.textContent='Copiado.'}
+ catch{ustatus.textContent='Use a opção Copiar no texto selecionado.'}
+};
+$('#usSend').onclick=()=>{
+ const field=soap.elements.resultados, block=utext.value.trim();
+ if(!block)return;
+ if(!confirm('Mesmo atendimento? Acrescentar aos exames do SOAP e invalidar a prévia anterior, inclusive edições manuais?'))return;
+ if(!field.value.split('\n\n').includes(block)){
+  field.value=[field.value.trim(),block].filter(Boolean).join('\n\n');invalidate();
+ }
+ $('nav').children[sections.indexOf($('#soapPanel'))].click();field.focus();
+};
+window.addEventListener('beforeprint',()=>urev.dataset.print=utext.value);
+window.addEventListener('afterprint',()=>delete urev.dataset.print);
 </script></html>
