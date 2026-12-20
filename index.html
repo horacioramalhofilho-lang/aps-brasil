@@ -1,34 +1,99 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APS Brasil • Encaminhamentos</title>
+<title>APS Brasil • Consultório e gestão</title>
 <style>
-body{margin:6vh auto;padding:0 5%;max-width:760px;background:#f1f6f5;color:#143747;font:17px/1.5 system-ui}strong{color:#087765}h1{font-size:clamp(24px,5vw,38px);letter-spacing:-1px}form,article{background:white;border-radius:18px;padding:5%;margin:20px 0}label{display:block;margin-bottom:16px}input,button{font:inherit;padding:12px;border:1px solid #adc2c5;border-radius:9px;background:white;color:inherit}input{display:block;box-sizing:border-box;width:100%;margin-top:5px}button{cursor:pointer;margin:4px}button:first-of-type{background:#076b60;color:white}output{display:block;font-size:32px;font-weight:bold}progress{accent-color:#078778;width:100%}small{display:block} @media print{button{display:none}}
+*{box-sizing:border-box}body{margin:auto;padding:4vh 5%;max-width:1050px;background:#eff5f5;color:#18374a;font:16px/1.55 system-ui}header{display:flex;justify-content:space-between;align-items:center}strong,a{color:#06695e}nav{display:flex;gap:5px;flex-wrap:wrap;margin:22px 0}button,input,select,textarea{font:inherit;padding:10px;border:1px solid #abc4c6;border-radius:9px;color:inherit;background:white}button{cursor:pointer;padding:10px 15px}button:hover{border-color:#087269}button[type=submit],button[aria-pressed=true]{background:#08675e;color:white}input,select,textarea{display:block;width:100%;margin:5px 0 15px}textarea{min-height:80px}article{padding:clamp(16px,4vw,34px);background:white;border-radius:18px;margin:14px 0;border:1px solid #dae7e6}h1,h2{line-height:1.2;margin-top:0}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-1px}h2{font-size:21px}output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:#e1f5ef;border-radius:10px;padding:16px;margin-top:20px;font-weight:600}output:empty{display:none}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 20px}small,footer{color:#496271;font-size:14px}footer{margin-top:23px}button{margin-bottom:5px}@media print{nav,button,footer,form:has(output:not(:empty))> :not(output){display:none}article{border:none;padding:0}body{background:white}}
 </style>
-<strong>APS Brasil</strong><h1>Encaminhamentos na atenção primária</h1>
-<p>Escolha um período e conte cada consulta uma única vez, mesmo que tenha gerado vários encaminhamentos.</p>
-<form id="painel">
-<label>Mês de referência<input type="month"></label>
-<label>Consultas realizadas<input type="number" min="1" max="99999999" required></label>
-<label>Consultas com encaminhamento<input type="number" min="0" max="99999999" required></label>
-<button>Calcular</button><button type="button" id="demo">Usar exemplo</button><button type="reset">Limpar</button>
-</form>
-<div aria-live="polite"><article hidden><strong>Consultas com encaminhamento</strong>
-<output></output><progress max="1"></progress><p id="resumo"></p><button onclick="window.print()">Imprimir ou salvar PDF</button></article></div>
-<small>Indicador descritivo local. A proporção isolada não determina a adequação dos encaminhamentos. Use apenas totais agregados. Os dados ficam na página e não são enviados a um servidor.</small>
+<header><strong>APS Brasil</strong><button onclick="print()">Imprimir / PDF</button></header>
+<nav></nav>
+<section data-name="Indicadores"><h1>Qualidade na APS</h1>
+<p>Use totais do mesmo mês. São medidas locais de processo, sem metas oficiais. As taxas isoladas não avaliam a qualidade clínica.</p>
+<article><form id="rates"><label>Mês de referência<input type="month"></label>
+<div class="pair"></div><button type="submit">Calcular taxas</button> <button type="button" id="example">Usar exemplo</button> <button type="reset">Limpar</button><output></output></form></article>
+<small>Conte cada consulta uma vez, mesmo com vários encaminhamentos. Para faltas, exclua cancelamentos. Para documentação, conte apenas os pedidos auditados.</small></section>
+<section hidden data-name="Calculadoras"><h1>Calculadoras para adultos</h1>
+<article><h2>TFGe · CKD-EPI 2021</h2>
+<p>Creatinina estável e padronizada. Não aplicar na gestação, em lesão renal aguda ou diálise. Extremos de massa muscular podem distorcer a estimativa.</p>
+<form id="renal"><div class="pair"><label>Sexo na equação<select required><option value="">Selecione</option><option>Feminino</option><option>Masculino</option></select></label></div><button type="submit">Estimar filtração</button><output></output></form>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/34554658/">Inker et al., NEJM, 2021</a> · <a href="https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021">Equação da NKF</a></p></article>
+<article><h2>Índice de massa corporal</h2><form id="bmi"><div class="pair"></div><button type="submit">Calcular IMC</button><output></output></form><p>Peso dividido pela altura ao quadrado. Não fornece classificação gestacional. <a href="https://linhasdecuidado.saude.gov.br/portal/obesidade-no-adulto/atencao-especializada/definicao-obesidade-no-adulto/indice-massa-corporal/">Ministério da Saúde</a></p></article></section>
+<section hidden data-name="Encaminhamentos"><h1>Encaminhamento ambulatorial</h1>
+<p>Use informações sem identificação. Revise o rascunho, a prioridade e o fluxo municipal antes de transferir ao prontuário. Em urgências, acione a rede de urgência.</p>
+<article><form id="letter"><label>Especialidade<input required maxlength="80" list="specialties"><datalist id="specialties"><option>Nefrologia</option><option>Urologia</option><option>Ortopedia</option><option>Endocrinologia</option></datalist></label>
+<label>Quadro, duração e achados relevantes<textarea required></textarea></label>
+<label>Exames com datas e resultados<textarea></textarea></label>
+<label>Tratamentos e resposta<textarea></textarea></label>
+<label>Justificativa e pergunta ao especialista<textarea required></textarea></label>
+<label>CID informado pelo profissional (opcional)<input maxlength="20"></label>
+<label>Formato<select><option>Normal</option><option>MAIÚSCULAS</option><option>MAIUSCULAS SEM ACENTOS</option></select></label>
+<button type="submit">Gerar rascunho</button> <button type="reset">Limpar</button><output></output></form>
+<p><a href="https://biblioteca.cofen.gov.br/wp-content/uploads/2015/11/protocolos_atencao_basica_atencao_especializada.pdf">Referência de estrutura · MS/UFRGS, vol. 1</a>. Confira os requisitos de cada especialidade.</p></article></section>
+<section hidden data-name="Gestão"><h1>Planejamento da fila</h1><article><form id="flow"><div class="pair"></div><button type="submit">Projetar próximo mês</button><output></output></form>
+<p>Simulação com uma vaga por solicitação, sem cancelamentos ou faltas. Não define prioridade clínica.</p></article>
+<article><h2>Plano de melhoria</h2><form id="plan"><label>Problema e causa provável<textarea required></textarea></label><label>Ação e indicador de acompanhamento<textarea required></textarea></label><div class="pair"><label>Equipe responsável<input required></label><label>Prazo<input type="date" required></label></div><button type="submit">Montar plano</button><output></output></form></article></section>
+<section hidden data-name="Protocolos"><h1>Protocolos breves para adultos</h1><p>Apoio à avaliação ambulatorial. Confira as diretrizes vigentes e os critérios locais. Estes resumos não abrangem urgências ou gestação.</p>
+<article><h2>Suspeita de doença renal crônica</h2><ol><li>Em pessoas sob risco, avalie a TFGe e a relação albumina/creatinina urinária (RAC).</li><li>Se houver alteração, procure exames prévios e avalie causas agudas prontamente. Repita os testes conforme o contexto. Um achado isolado não estabelece cronicidade.</li><li>TFGe abaixo de 60 mL/min/1,73 m² ou marcador de lesão renal, como RAC ≥ 30 mg/g, persistente por pelo menos três meses, atende a critério de DRC. Avalie causa, categoria de filtração e albuminúria.</li><li>Ao encaminhar, informe evolução, creatininas datadas, RAC, pressão, comorbidades e medicamentos disponíveis.</li></ol>
+<a href="https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf">KDIGO 2024 · capítulo 1</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37258004/">Revisão sobre diagnóstico e TFGe</a></article>
+<article><h2>Pressão elevada no consultório</h2><ol><li>Verifique sinais de lesão aguda de órgão-alvo. Se houver suspeita, encaminhe imediatamente para avaliação de emergência.</li><li>Em situação estável, use manguito adequado, após repouso, com dorso apoiado, pés no chão e braço na altura do coração.</li><li>Na avaliação habitual, faça ao menos duas medidas por consulta em pelo menos duas consultas. Considere MAPA ou MRPA para confirmar, especialmente se houver discrepância entre consultório e domicílio.</li><li>Registre medidas, datas, medicamentos e risco cardiovascular. Defina o retorno conforme a avaliação.</li></ol>
+<a href="https://linhasdecuidado.saude.gov.br/resources/linhas-completas/LC_HAS_no_adulto.pdf">Ministério da Saúde · linha de cuidado da hipertensão</a></article></section>
+<footer>Projeto independente em avaliação. Sem validação clínica formal. Os campos permanecem na página ao trocar de aba. Use apenas dados não identificáveis. <button onclick="document.querySelectorAll('form').forEach(f=>f.reset())">Limpar todos os módulos</button></footer>
 <script>
-const form=document.querySelector('form'), card=document.querySelector('article');
-const [mes,total,com]=form.querySelectorAll('input');
-form.oninput=form.onreset=()=>{card.hidden=true;com.setCustomValidity('')};
-document.querySelector('#demo').onclick=()=>{
- form.reset(); total.value=200; com.value=24; form.requestSubmit();
+const $=s=>document.querySelector(s), sections=[...document.querySelectorAll('section')];
+sections.forEach(s=>{
+ const b=document.createElement('button');
+ b.textContent=s.dataset.name;
+ b.setAttribute('aria-pressed',!s.hidden);
+ b.onclick=()=>sections.forEach((item,i)=>{
+  item.hidden=item!==s;
+  $('nav').children[i].setAttribute('aria-pressed',item===s);
+ });
+ $('nav').append(b);
+});
+function fields(id,labels){
+ for(const [label,min=0,max=99999999,step=1] of labels){
+  const l=document.createElement('label'),i=document.createElement('input');
+  l.textContent=label;
+  Object.assign(i,{type:'number',min,max,step,required:true});
+  l.append(i);$(id+' .pair').append(l);
+ }
+}
+fields('#rates',['Consultas realizadas','Com encaminhamento','Agendamentos válidos','Faltas','Pedidos auditados','Com justificativa registrada'].map(x=>[x]));
+fields('#flow',[['Fila inicial'],['Novos pedidos previstos'],['Vagas disponíveis']]);
+fields('#renal',[['Idade em anos completos',18,120],['Creatinina (mg/dL)',0.01,50,'any']]);
+fields('#bmi',[['Peso (kg)',1,700,'any'],['Altura (m)',0.4,2.8,'any']]);
+function bind(id,fn){
+ const f=$(id),out=f.querySelector('output');
+ f.autocomplete='off';
+ f.onreset=f.oninput=()=>out.textContent='';
+ f.onsubmit=e=>{
+  e.preventDefault();
+  const inputs=[...f.querySelectorAll('input,textarea,select')];
+  out.textContent=inputs.some(i=>i.required&&!i.value.trim())?'Preencha os campos obrigatórios.':fn(...inputs.map(i=>i.type==='number'?i.valueAsNumber:i.value.trim()));
+ };
+}
+const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+bind('#rates',(month,...v)=>{
+ const lines=['Consultas com encaminhamento','Absenteísmo','Justificativa documentada'].map((label,i)=>{
+  const n=v[i*2],k=v[i*2+1];
+  return label+': '+(k>n?'Revise os dados. A parcela excede o total.':n?fmt(100*k/n)+'% ('+k+'/'+n+')':'Sem denominador');
+ });
+ return [month,...lines].filter(Boolean).join('\n');
+});
+$('#example').onclick=()=>{
+ const f=$('#rates');f.reset();
+ f.querySelectorAll('input[type=number]').forEach((x,i)=>x.value=[200,24,180,9,24,21][i]);f.requestSubmit();
 };
-form.onsubmit=event=>{
- event.preventDefault();
- const n=total.valueAsNumber, k=com.valueAsNumber;
- if(k>n){com.setCustomValidity('O número de consultas com encaminhamento excede o total.');com.reportValidity();return}
- document.querySelector('output').textContent=(k/n).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:2});
- document.querySelector('progress').value=k/n;
- document.querySelector('#resumo').textContent=k+' de '+n+' consultas com encaminhamento. Sem encaminhamento: '+(n-k)+'.';
- card.hidden=false;
-};
+bind('#bmi',(w,h)=>fmt(w/h**2)+' kg/m²');
+bind('#renal',(sex,age,cr)=>{
+ const female=sex==='Feminino',r=cr/(female?0.7:0.9);
+ const g=142*Math.min(r,1)**(female?-0.241:-0.302)*Math.max(r,1)**(-1.2)*0.9938**age*(female?1.012:1);
+ return fmt(g)+' mL/min/1,73 m² · Estimativa isolada não confirma DRC.';
+});
+bind('#flow',(q,n,c)=>'Fila final estimada: '+Math.max(0,q+n-c)+'\nVagas excedentes: '+Math.max(0,c-q-n)+'\nVagas adicionais para zerar a fila no mês: '+Math.max(0,q+n-c));
+bind('#plan',(a,b,c,d)=>['Problema e causa provável: '+a,'Ação e indicador: '+b,'Equipe: '+c,'Revisão: '+d.split('-').reverse().join('/')].join('\n'));
+bind('#letter',(s,h,e,t,j,c,m)=>{
+ let r=['Solicito avaliação em '+s+'.',h,e&&'Exames: '+e,t&&'Tratamentos e resposta: '+t,'Justificativa e questão clínica: '+j,c&&'CID: '+c].filter(Boolean).join('\n');
+ if(m!=='Normal')r=r.toUpperCase();
+ return m.endsWith('SEM ACENTOS')?r.normalize('NFD').replace(/[\u0300-\u036f]/g,''):r;
+});
 </script></html>
